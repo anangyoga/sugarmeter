@@ -1,12 +1,18 @@
 <script setup>
 import { ref, computed } from "vue";
-const sugarLevel = ref(0);
+const sugarLevel = ref(Number(localStorage.getItem("sugar") || 0));
 const sugarIntake = ref(0);
 const MAX_SUGAR = 24;
 
 const calculateSugarIntake = () => {
   sugarLevel.value += Number(sugarIntake.value);
+  localStorage.setItem("sugar", sugarLevel.value);
   sugarIntake.value = 0;
+};
+
+const resetBtn = () => {
+  sugarLevel.value = 0;
+  localStorage.removeItem("sugar");
 };
 
 const progressPercent = computed(() => {
@@ -80,7 +86,7 @@ const progressColor = computed(() => {
           </button>
         </form>
         <button
-          @click="sugarLevel = 0"
+          @click="resetBtn"
           :disabled="!sugarLevel"
           class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 cursor-pointer w-full disabled:opacity-40 disabled:cursor-not-allowed transition"
         >
