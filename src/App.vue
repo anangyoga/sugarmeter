@@ -1,18 +1,27 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 const sugarLevel = ref(Number(localStorage.getItem("sugar") || 0));
 const sugarIntake = ref(0);
 const MAX_SUGAR = 24;
+const today = new Date().toLocaleDateString("en-GB");
+const lastSugarDate = ref(localStorage.getItem("lastSugarDate") || null);
+
+onMounted(() => {
+  if (!lastSugarDate.value) {
+    lastSugarDate.value = today;
+    localStorage.setItem("lastSugarDate", lastSugarDate.value);
+  } else if (lastSugarDate.value !== today) {
+    sugarLevel.value = 0;
+    localStorage.setItem("sugar", 0);
+    localStorage.setItem("lastSugarDate", today);
+  }
+});
 
 const calculateSugarIntake = () => {
   sugarLevel.value += Number(sugarIntake.value);
   localStorage.setItem("sugar", sugarLevel.value);
   sugarIntake.value = 0;
-};
-
-const resetBtn = () => {
-  sugarLevel.value = 0;
-  localStorage.removeItem("sugar");
+  localStorage.setItem("lastSugarDate", today);
 };
 
 const progressPercent = computed(() => {
@@ -41,7 +50,7 @@ const progressColor = computed(() => {
       <!-- Card -->
       <div class="bg-white border border-neutral-200 rounded-lg p-5 space-y-5">
         <div>
-          <p class="text-sm text-neutral-500 mb-1">Sugar level</p>
+          <p class="text-sm text-neutral-500 mb-1">Sugar level*</p>
           <p class="text-3xl font-medium text-neutral-900">
             {{ sugarLevel }}
             <span class="text-base font-normal text-neutral-400">gr</span>
@@ -85,14 +94,10 @@ const progressColor = computed(() => {
             Add
           </button>
         </form>
-        <button
-          @click="resetBtn"
-          :disabled="!sugarLevel"
-          class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 cursor-pointer w-full disabled:opacity-40 disabled:cursor-not-allowed transition"
-        >
-          Reset
-        </button>
       </div>
+      <p class="text-xs text-neutral-400 mt-1 leading-snug mb-8 italic">
+        *Sugar level will be auto-reset after the Date changed.
+      </p>
     </div>
   </div>
 </template>
